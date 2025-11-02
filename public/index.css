@@ -1,0 +1,11 @@
+.container {
+    display: flex;
+    justify-content: center; /* Centraliza horizontalmente */
+    align-items: center; /* Centraliza verticalmente */
+}
+
+.centro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

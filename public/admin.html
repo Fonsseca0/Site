@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Admin Seguro</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  table { border-collapse: collapse; width: 100%; max-width: 900px; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  th { background: #f2f2f2; }
+  input, select { padding: 6px; width: 100%; box-sizing: border-box; }
+  button { padding: 6px 12px; margin: 2px; cursor: pointer; }
+  .top { display:flex; gap:8px; margin-bottom: 12px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<h1>Painel do Administrador</h1>
+<div class="top">
+  <input id="newUsername" placeholder="Novo usuário">
+  <input id="newSenha" placeholder="Senha">
+  <select id="newRole">
+    <option value="user">user</option>
+    <option value="admin">admin</option>
+  </select>
+  <button onclick="addUser()">Adicionar</button>
+  <button onclick="logout()">Sair</button>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Usuário</th>
+      <th>Role</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody id="userTableBody"></tbody>
+</table>
+
+<script>
+async function fetchUsers() {
+  const res = await fetch('/api/users');
+  if (res.status === 403) { alert('Acesso negado!'); window.location.href='/index.html'; return; }
+  const users = await res.json();
+  renderTable(users);
+}
+
+function renderTable(users) {
+  const tbody = document.getElementById('userTableBody');
+  tbody.innerHTML = '';
+  users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${u.id}</td>
+      <td>${u.username}</td>
+      <td>${u.role}</td>
+      <td>
+        <button onclick="editUser('${u.id}','${u.username}','${u.role}')">Editar</button>
+        <button onclick="deleteUser('${u.id}')">Remover</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Adicionar usuário
+async function addUser() {
+  const username = document.getElementById('newUsername').value.trim();
+  const senha = document.getElementById('newSenha').value;
+  const role = document.getElementById('newRole').value;
+  if(!username || !senha) { alert('Preencha usuário e senha'); return; }
+
+  const res = await fetch('/api/users', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, senha, role})
+  });
+  if(res.ok){ alert('Usuário adicionado'); fetchUsers(); }
+  else{ const txt=await res.text(); alert(txt); }
+}
+
+// Editar usuário
+function editUser(id, username, role) {
+  const newUsername = prompt('Novo username:', username);
+  if(newUsername === null) return;
+  const newSenha = prompt('Nova senha (deixe vazio para não alterar):','');
+  const newRole = prompt('Role (user/admin):', role);
+  if(!newUsername || !newRole) return;
+
+  fetch(`/api/users/${id}`, {
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username:newUsername, senha:newSenha, role:newRole})
+  }).then(res=>{
+    if(res.ok){ alert('Atualizado'); fetchUsers(); }
+    else res.text().then(txt=>alert(txt));
+  });
+}
+
+// Remover usuário
+function deleteUser(id) {
+  if(!confirm('Tem certeza que deseja remover este usuário?')) return;
+  fetch(`/api/users/${id}`, { method:'DELETE' })
+    .then(res=>{
+      if(res.ok){ alert('Removido'); fetchUsers(); }
+      else res.text().then(txt=>alert(txt));
+    });
+}
+
+// Logout
+function logout() {
+  window.location.href='/logout';
+}
+
+// Inicializa tabela
+fetchUsers();
+</script>
+<a href="https://chatgpt.com/g/g-6900a42dab4881918730532378e27506-assistente-stahl" target="_blank">
+  <button>ChatGPT</button>
+</a>
+
+</body>
+</html>

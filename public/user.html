@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Usuário</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  button { padding: 8px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Painel do Usuário</h1>
+<p id="welcome"></p>
+
+<a href="https://chatgpt.com/g/g-6900a42dab4881918730532378e27506-assistente-stahl" target="_blank">
+  <button>ChatGPT</button>
+</a>
+<button onclick="logout()">Sair</button>
+
+<script>
+async function getLogged() {
+  // chamamos a API para checar sessão
+  const res = await fetch('/api/users');
+  if(res.status===403){ 
+    // não admin, mas ainda logado
+    document.getElementById('welcome').innerText = 'Bem-vindo(a) usuário!';
+  } 
+  // aqui, podemos pegar o username logado via endpoint dedicado
+  const data = await fetch('/api/logado').then(r=>r.json().catch(()=>null));
+  if(data && data.username){
+    document.getElementById('welcome').innerText = 'Bem-vindo, '+data.username+'!';
+  }
+}
+
+function logout() {
+  window.location.href='/logout';
+}
+
+getLogged();
+</script>
+</body>
+</html>

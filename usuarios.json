@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1",
+    "username": "rodrigoogrande",
+    "senhaHash": "$2b$10$GEMn.CjTvUoJmv5UPy6DkOKLMy7tmYnfGihp07wYQ4NQaRF75VS3m",
+    "role": "admin"
+  },
+  {
+    "id": "1762107918343",
+    "username": "gabrielfonsecaantunes@gmail.com",
+    "senhaHash": "$2b$10$A5PUKzw/xYXoUreObHJ17ule6m288uyzjpw7at3A8yHYo5RBGek1u",
+    "role": "user"
+  }
+]
